@@ -25,10 +25,9 @@ def getProducts():
             'item': row[2],
             'type': row[3],
             'thc': row[4],
-            'thc_unit': row[5],
-            'size': row[6],
-            'price': row[7],
-            'cat': row[8]
+            'size': row[5],
+            'price': row[6],
+            'cat': row[7]
         }
         products.append(product)
 

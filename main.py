@@ -17,6 +17,9 @@ class Product:
         self.price = self.getPrice(prod)
         self.cat = self.getCat(prod)
 
+    def getFormattedThc(self):
+        return f'{self.thc}{self.thcUnit}'
+
     @staticmethod
     def getItem(prod):
         item = prod['parentProductName']
@@ -60,14 +63,14 @@ class Product:
     @staticmethod
     def getSize(prod):
         if prod['productWeight'] and prod['productUnitOfMeasure'].lower() == 'grams':  # If product
-            return prod['productWeight']
+            return str(prod['productWeight']) + 'g'
         else:
-            return 0
+            return ''
 
     @staticmethod
     def getPrice(prod):
         price = prod['preTaxPriceInPennies'] / 100
-        return f'${round(price, 2)}'
+        return f'${price:.2f}'
 
     # Categories: flower, classic preroll, enhanced preroll, concentrate, edible,
     # beverage, capsule, cart, disposable
@@ -139,7 +142,7 @@ def main():
 
     for product in products:
         cur.execute("""
-            INSERT INTO products (id, brand, item, type, thc, thc_unit, size, price, cat)
+            INSERT INTO products (id, brand, item, type, thc, size, price, cat)
             VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
             ON CONFLICT (id) DO UPDATE SET
             brand = EXCLUDED.brand,
@@ -150,7 +153,7 @@ def main():
             size = EXCLUDED.size,
             price = EXCLUDED.price,
             cat = EXCLUDED.cat
-        """, (product.id, product.brand, product.item, product.type, product.thc, product.thcUnit, product.size, product.price, product.cat))
+        """, (product.id, product.brand, product.item, product.type, product.getFormattedThc(), product.size, product.price, product.cat))
 
     conn.commit()
     conn.close()
