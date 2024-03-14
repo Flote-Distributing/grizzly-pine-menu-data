@@ -1,6 +1,7 @@
 from flask import Flask, jsonify
 from flask_cors import CORS
 import psycopg2
+import os
 
 app = Flask(__name__)
 CORS(app)
@@ -8,7 +9,7 @@ CORS(app)
 
 @app.route('/api/products', methods=['GET'])
 def getProducts():
-    conn = psycopg2.connect('postgres://ue97ngufivqth0:p5e805130b1ad9bd94b179f40cd306e8e1bc0217245cc08b669ead437a3c11b39@ceu9lmqblp8t3q.cluster-czrs8kj4isg7.us-east-1.rds.amazonaws.com:5432/de2e0tj8gkqp4p')
+    conn = psycopg2.connect(os.environ['DATABASE_URL'])
     cur = conn.cursor()
 
     cur.execute("SELECT * FROM products")
