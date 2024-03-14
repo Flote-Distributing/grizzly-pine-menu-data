@@ -1,11 +1,13 @@
-from flask import Flask, jsonify
+from flask import Flask, Response
 from flask_cors import CORS
 import psycopg2
 import os
+import json
 
 app = Flask(__name__)
 app.config['JSONIFY_PRETTYPRINT_REGULAR'] = True
 CORS(app)
+
 
 @app.route('/api/products', methods=['GET'])
 def getProducts():
@@ -32,7 +34,7 @@ def getProducts():
 
     conn.close()
 
-    return jsonify(products)
+    return Response(json.dumps(products, indent=4), mimetype='application/json')
 
 
 if __name__ == '__main__':
