@@ -7,7 +7,7 @@ import os
 
 class Product:
     def __init__(self, prod):
-        self.id = prod['productId']
+        self.id = prod['parentProductId']
         self.brand = prod['brand']
         self.item = self.getItem(prod)
         self.type = self.getType(prod)
@@ -140,7 +140,7 @@ def main():
     for i in range(0, len(data['data'])):
         if data['data'][i]['purchaseCategory'].lower() == 'rec':
             products.append(Product(data['data'][i]))
-            productIdsAPI.add(data['data'][i]['productId'])
+            productIdsAPI.add(data['data'][i]['parentProductId'])
 
     conn = psycopg2.connect(os.environ['DATABASE_URL'])
     cur = conn.cursor()
@@ -149,6 +149,7 @@ def main():
     productIdsDB = set(ids for ids, in cur.fetchall())
     delete = productIdsDB - productIdsAPI
     for ids in delete:
+        print(f'Deleting product with id {ids}')
         cur.execute("DELETE FROM products WHERE id = %s", (ids,))
 
     for product in products:
