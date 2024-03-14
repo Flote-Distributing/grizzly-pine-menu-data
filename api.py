@@ -33,8 +33,8 @@ def products():
     conn.close()
 
     template = """
+    <h1>Modify Products - Bozeman Location</h1>
     {% for product in products %}
-    <h1>Update Product</h1>
     <form method="POST" action="/update_product">
         <input type="hidden" name="id" value="{{ product.id }}">
         <input type="text" name="brand" value="{{ product.brand }}">
