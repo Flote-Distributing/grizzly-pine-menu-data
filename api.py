@@ -8,14 +8,12 @@ app = Flask(__name__)
 CORS(app)
 
 
-@app.route('/products', methods=['GET'])
-def products():
+@app.route('/products/<database>', methods=['GET'])
+def products(database):
     conn = psycopg2.connect(os.environ['DATABASE_URL'])
     cur = conn.cursor()
-
-    cur.execute("SELECT * FROM products ORDER BY cat, brand, item")
+    cur.execute(f"SELECT * FROM {database} ORDER BY cat, brand, item")
     rows = cur.fetchall()
-
     products = []
     for row in rows:
         product = {
@@ -29,13 +27,10 @@ def products():
             'cat': row[7]
         }
         products.append(product)
-
     conn.close()
-
     template = """
-    <h1>Modify Products - Bozeman Location</h1>
     {% for product in products %}
-    <form method="POST" action="/update_product">
+    <form method="POST" action="/update_product/{{ database }}">
         <input type="hidden" name="id" value="{{ product.id }}">
         <input type="text" name="brand" value="{{ product.brand }}">
         <input type="text" name="item" value="{{ product.item }}">
@@ -62,12 +57,11 @@ def products():
     </form>
     {% endfor %}
     """
+    return render_template_string(template, products=products, database=database)
 
-    return render_template_string(template, products=products)
 
-
-@app.route('/update_product', methods=['POST'])
-def update_product():
+@app.route('/update_product/<database>', methods=['POST'])
+def update_product(database):
     id = request.form.get('id')
     brand = request.form.get('brand')
     item = request.form.get('item')
@@ -80,8 +74,8 @@ def update_product():
     conn = psycopg2.connect(os.environ['DATABASE_URL'])
     cur = conn.cursor()
 
-    cur.execute("""
-        UPDATE products
+    cur.execute(f"""
+        UPDATE {database}
         SET brand = %s, item = %s, type = %s, thc = %s, size = %s, price = %s, cat = %s
         WHERE id = %s
     """, (brand, item, type, thc, size, price, cat, id))
@@ -89,17 +83,15 @@ def update_product():
     conn.commit()
     conn.close()
 
-    return redirect(url_for('products'))
+    return redirect(url_for('products', database=database))
 
 
-@app.route('/api/products', methods=['GET'])
-def getProducts():
+@app.route('/api/products/<database>', methods=['GET'])
+def getProducts(database):
     conn = psycopg2.connect(os.environ['DATABASE_URL'])
     cur = conn.cursor()
-
-    cur.execute("SELECT * FROM products ORDER BY CAST(REPLACE(price, '$', '') AS DECIMAL) DESC")
+    cur.execute(f"SELECT * FROM {database} ORDER BY CAST(REPLACE(price, '$', '') AS DECIMAL) DESC")
     rows = cur.fetchall()
-
     products = []
     for row in rows:
         product = {
@@ -113,12 +105,9 @@ def getProducts():
             'cat': row[7]
         }
         products.append(product)
-
     conn.close()
-
     return Response(json.dumps(products, indent=4), mimetype='application/json')
 
 
 if __name__ == '__main__':
-    app.run(threaded=True, host='0.0.0.0', port=os.environ.get('PORT', 5000))
-
+    app.run(threaded=True, host='0.0.0.0', port=os.environ.get('PORT', 5001))

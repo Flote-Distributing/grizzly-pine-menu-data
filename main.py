@@ -1,4 +1,3 @@
-import json
 import requests
 import re
 import psycopg2
@@ -7,7 +6,8 @@ import os
 
 class Product:
     def __init__(self, prod):
-        self.id = prod['parentProductId']
+        self.id = prod['regulatoryId']
+        self.location = prod['locationId']
         self.brand = prod['brand']
         self.item = self.getItem(prod)
         self.type = self.getType(prod)
@@ -113,11 +113,11 @@ class Product:
         elif prod['category'].lower() == 'concentrates':
             return "concentrate"
         else:
-            return "uncategorized"
+            return "flower"
 
 
 def callApi():
-    url = "https://api.flowhub.co/v0/locations/67b44bc7-eda0-48ba-b31a-edcd730fa974/inventoryByRoomsNonZero"
+    url = "https://api.flowhub.co/v0/inventoryByRoomsNonZero"
     headers = {
         "Accept": "application/json",
         "clientId": "810cf955-d3da-4209-8bd4-0d17473918b3",
@@ -125,40 +125,52 @@ def callApi():
     }
 
     response = requests.get(url, headers=headers)
-    data = response.json()  # Convert JSON response to Python dictionary
-
-    with open('output.json', 'w') as f:
-        json.dump(data, f, indent=4)
+    data = response.json()
 
     return data
 
 
-def main():
-    data = callApi()
-    products = []
-    productIdsAPI = set()
-    for i in range(0, len(data['data'])):
-        if data['data'][i]['purchaseCategory'].lower() == 'rec':
-            products.append(Product(data['data'][i]))
-            productIdsAPI.add(data['data'][i]['parentProductId'])
-
-    conn = psycopg2.connect(os.environ['DATABASE_URL'])
-    cur = conn.cursor()
-
-    cur.execute("SELECT id FROM products")
+def db(cur, database, products, productIdsAPI):
+    cur.execute(f"SELECT id FROM {database}")
     productIdsDB = set(ids for ids, in cur.fetchall())
     delete = productIdsDB - productIdsAPI
     for ids in delete:
         print(f'Deleting product with id {ids}')
-        cur.execute("DELETE FROM products WHERE id = %s", (ids,))
+        cur.execute(f"DELETE FROM {database} WHERE id = %s", (ids,))
 
     for product in products:
-        cur.execute("""
-            INSERT INTO products (id, brand, item, type, thc, size, price, cat)
-            VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
-            ON CONFLICT (id) DO NOTHING
-        """, (product.id, product.brand, product.item, product.type, product.getFormattedThc(), product.size, product.price, product.cat))
+        cur.execute(f"""
+                INSERT INTO {database} (id, brand, item, type, thc, size, price, cat)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+                ON CONFLICT (id) DO NOTHING
+            """, (product.id, product.brand, product.item, product.type, product.getFormattedThc(), product.size, product.price, product.cat))
 
+
+def main():
+    data = callApi()
+    bznProducts = []
+    belProducts = []
+    wfProducts = []
+    bznProductIdsAPI = set()
+    belProductIdsAPI = set()
+    wfProductIdsAPI = set()
+    for i in range(0, len(data['data'])):
+        if data['data'][i]['purchaseCategory'].lower() == 'rec':
+            if data['data'][i]['locationId'] == '67b44bc7-eda0-48ba-b31a-edcd730fa974':  # Bozeman
+                bznProducts.append(Product(data['data'][i]))
+                bznProductIdsAPI.add(data['data'][i]['regulatoryId'])
+            if data['data'][i]['locationId'] == 'd40b2915-1fc9-4c00-b2b2-3c350916462f':  # Belgrade
+                belProducts.append(Product(data['data'][i]))
+                belProductIdsAPI.add(data['data'][i]['regulatoryId'])
+            if data['data'][i]['locationId'] == 'd6fae674-01f3-47f2-a1b3-2a048436dff0':  # Whitefish
+                wfProducts.append(Product(data['data'][i]))
+                wfProductIdsAPI.add(data['data'][i]['regulatoryId'])
+
+    conn = psycopg2.connect(os.environ['DATABASE_URL'])
+    cur = conn.cursor()
+    db(cur, 'bozeman', bznProducts, bznProductIdsAPI)
+    db(cur, 'belgrade', belProducts, belProductIdsAPI)
+    db(cur, 'whitefish', wfProducts, wfProductIdsAPI)
     conn.commit()
     conn.close()
     print('Database updated')
