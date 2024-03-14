@@ -4,6 +4,7 @@ import psycopg2
 import os
 
 app = Flask(__name__)
+app.config['JSONIFY_PRETTYPRINT_REGULAR'] = True
 CORS(app)
 
 @app.route('/api/products', methods=['GET'])
