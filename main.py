@@ -136,12 +136,20 @@ def callApi():
 def main():
     data = callApi()
     products = []
+    productIdsAPI = set()
     for i in range(0, len(data['data'])):
         if data['data'][i]['purchaseCategory'].lower() == 'rec':
             products.append(Product(data['data'][i]))
+            productIdsAPI.add(data['data'][i]['productId'])
 
     conn = psycopg2.connect(os.environ['DATABASE_URL'])
     cur = conn.cursor()
+
+    cur.execute("SELECT id FROM products")
+    productIdsDB = set(ids for ids, in cur.fetchall())
+    delete = productIdsDB - productIdsAPI
+    for ids in delete:
+        cur.execute("DELETE FROM products WHERE id = %s", (ids,))
 
     for product in products:
         cur.execute("""
