@@ -33,6 +33,7 @@ class Product:
             if 'Pods' in item:
                 item = item.replace('Pods', 'Live Rosin')
             item = ' '.join(item.split())  # removes extra whitespace
+        item = item.rstrip(' g')
         return item
 
     @staticmethod
