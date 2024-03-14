@@ -158,6 +158,7 @@ def main():
 
     conn.commit()
     conn.close()
+    print('Database updated')
 
 
 main()
