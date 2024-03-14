@@ -13,7 +13,7 @@ def products():
     conn = psycopg2.connect(os.environ['DATABASE_URL'])
     cur = conn.cursor()
 
-    cur.execute("SELECT * FROM products ORDER BY cat")
+    cur.execute("SELECT * FROM products ORDER BY cat, brand, item")
     rows = cur.fetchall()
 
     products = []
