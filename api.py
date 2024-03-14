@@ -105,5 +105,5 @@ def getProducts():
 
 
 if __name__ == '__main__':
-    app.run(threaded=True, host='0.0.0.0', port=os.environ.get('PORT', 5002))
+    app.run(threaded=True, host='0.0.0.0', port=os.environ.get('PORT', 5000))
 
