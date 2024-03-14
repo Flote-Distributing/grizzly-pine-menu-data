@@ -34,15 +34,30 @@ def products():
 
     template = """
     {% for product in products %}
+    <h1>Update Product</h1>
     <form method="POST" action="/update_product">
         <input type="hidden" name="id" value="{{ product.id }}">
         <input type="text" name="brand" value="{{ product.brand }}">
         <input type="text" name="item" value="{{ product.item }}">
-        <input type="text" name="type" value="{{ product.type }}">
+        <select name="type">
+            <option value="sativa" {% if product.type == 'sativa' %} selected {% endif %}>sativa</option>
+            <option value="indica" {% if product.type == 'indica' %} selected {% endif %}>indica</option>
+            <option value="hybrid" {% if product.type == 'hybrid' %} selected {% endif %}>hybrid</option>
+        </select>
         <input type="text" name="thc" value="{{ product.thc }}">
         <input type="text" name="size" value="{{ product.size }}">
         <input type="text" name="price" value="{{ product.price }}">
-        <input type="text" name="cat" value="{{ product.cat }}">
+        <select name="cat">
+            <option value="flower" {% if product.cat == 'flower' %} selected {% endif %}>flower</option>
+            <option value="concentrate" {% if product.cat == 'concentrate' %} selected {% endif %}>concentrate</option>
+            <option value="cart" {% if product.cat == 'cart' %} selected {% endif %}>cart</option>
+            <option value="disposable" {% if product.cat == 'disposable' %} selected {% endif %}>disposable</option>
+            <option value="classic preroll" {% if product.cat == 'classic preroll' %} selected {% endif %}>classic preroll</option>
+            <option value="enhanced preroll" {% if product.cat == 'enhanced preroll' %} selected {% endif %}>enhanced preroll</option>
+            <option value="edible" {% if product.cat == 'edible' %} selected {% endif %}>edible</option>
+            <option value="capsule" {% if product.cat == 'capsule' %} selected {% endif %}>capsule</option>
+            <option value="beverage" {% if product.cat == 'beverage' %} selected {% endif %}>beverage</option>
+        </select>
         <input type="submit" value="Update">
     </form>
     {% endfor %}
