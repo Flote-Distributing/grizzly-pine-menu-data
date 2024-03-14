@@ -1,2 +1,2 @@
 worker: python main.py
-web: python api.py
+web: gunicorn api:app

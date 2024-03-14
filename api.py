@@ -6,7 +6,6 @@ import os
 app = Flask(__name__)
 CORS(app)
 
-
 @app.route('/api/products', methods=['GET'])
 def getProducts():
     conn = psycopg2.connect(os.environ['DATABASE_URL'])
@@ -35,5 +34,7 @@ def getProducts():
     return jsonify(products)
 
 
-app.run(debug=True)
+if __name__ == '__main__':
+    app.run(threaded=True, host='0.0.0.0', port=os.environ.get('PORT', 5000))
+
 
