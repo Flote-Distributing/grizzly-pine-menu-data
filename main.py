@@ -1,15 +1,113 @@
 import json
 import requests
-
-# pantry key: 7bfefb2f-df4b-49d3-bf87-e5ca1aeeff61
+import re
+import psycopg2
+import os
 
 
 class Product:
     def __init__(self, prod):
-        self.brand = prod['brand']
-        self.name = prod['productName']
         self.id = prod['productId']
-        self.weight = prod['weight']
+        self.brand = prod['brand']
+        self.item = self.getItem(prod)
+        self.type = self.getType(prod)
+        self.thc = self.getThc(prod)
+        self.thcUnit = self.getThcUnit(prod)
+        self.size = self.getSize(prod)
+        self.price = self.getPrice(prod)
+        self.cat = self.getCat(prod)
+
+    @staticmethod
+    def getItem(prod):
+        item = prod['parentProductName']
+        words_to_remove = ['\\|', 'vape', 'cart', 'distillate', 'disposable', 'dispo', '1.25g', '- 0.5g', '0.5g', '- 1.0g', '1.0g', '0.5 G',
+                           '0.5', '3.5g', '.5g', '1g', '-', '0.50ml', '0.35ml', '.35ml', '.50ml', '3.5', 'disp', '1.0 g',
+                           '1.25']
+        for word in words_to_remove:
+            item = re.sub(word, '', item, flags=re.IGNORECASE)
+            if 'Pods' in item:
+                item = item.replace('Pods', 'Live Rosin')
+            item = ' '.join(item.split())  # removes extra whitespace
+        return item
+
+    @staticmethod
+    def getType(prod):
+        if prod['productDescription']:
+            desc = prod['productDescription'].lower()
+            if 'indica' in desc:
+                return 'indica'
+            elif 'sativa' in desc:
+                return 'sativa'
+            else:
+                return 'hybrid'
+        else:
+            return 'hybrid'
+
+    @staticmethod
+    def getThc(prod):
+        for i in range(0, len(prod['cannabinoidInformation'])):
+            if prod['cannabinoidInformation'][i]['name'] == 'thc':
+                return prod['cannabinoidInformation'][i]['upperRange']
+        return 0
+
+    @staticmethod
+    def getThcUnit(prod):
+        for i in range(0, len(prod['cannabinoidInformation'])):
+            if prod['cannabinoidInformation'][i]['name'] == 'thc':
+                return prod['cannabinoidInformation'][i]['unitOfMeasure']
+        return '%'
+
+    @staticmethod
+    def getSize(prod):
+        if prod['productWeight'] and prod['productUnitOfMeasure'].lower() == 'grams':  # If product
+            return prod['productWeight']
+        else:
+            return 0
+
+    @staticmethod
+    def getPrice(prod):
+        price = prod['preTaxPriceInPennies'] / 100
+        return f'${round(price, 2)}'
+
+    # Categories: flower, classic preroll, enhanced preroll, concentrate, edible,
+    # beverage, capsule, cart, disposable
+
+    def getCat(self, prod):
+        if isinstance(prod['productName'], list):
+            prodName = [item.lower() for item in prod['productName']]
+        else:
+            prodName = prod['productName'].lower()
+
+        if prod['customCategoryName'] and prod['customCategoryName'].lower() == 'enhanced preroll':
+            return "enhanced preroll"
+        elif 'twax' in self.brand.lower() or 'moon rocket' in self.brand.lower():
+            return "enhanced preroll"
+        elif 'enhanced' in prodName or 'infused pre' in prodName:
+            return "enhanced preroll"
+        elif 'roll' in prodName:
+            return "classic preroll"
+        elif ('bevvies' in prodName or 'mobius' in prodName or 'seltzer' in prodName) and 'bites' not in prodName:
+            return "beverage"
+        elif 'alpenglo' in self.brand.lower():
+            return "capsule"
+        elif prod['category'].lower() == 'flower':
+            return "flower"
+        elif prod['customCategoryName'] and prod['customCategoryName'].lower() == 'preroll':
+            return "classic preroll"
+        elif prod['category'].lower() == 'edibles':
+            return "edible"
+        elif 'united' in self.brand.lower():
+            return "cart"
+        elif 'pods' in prodName or 'disp' in prodName:
+            return "disposable"
+        elif 'vape' in prodName or 'cart' in prodName:
+            return "cart"
+        elif prod['customCategoryName'] and prod['customCategoryName'].lower() == 'distillate cartridge':
+            return "cart"
+        elif prod['category'].lower() == 'concentrates':
+            return "concentrate"
+        else:
+            return "uncategorized"
 
 
 def callApi():
@@ -23,7 +121,6 @@ def callApi():
     response = requests.get(url, headers=headers)
     data = response.json()  # Convert JSON response to Python dictionary
 
-    # write to output2.json
     with open('output.json', 'w') as f:
         json.dump(data, f, indent=4)
 
@@ -32,11 +129,31 @@ def callApi():
 
 def main():
     data = callApi()
-    for z in range(0, len(data['data'])):
-        if data['data'][z]['purchaseCategory'] == 'rec':
-            for i in range(0, len(data['data'][z]['cannabinoidInformation'])):
-                if data['data'][z]['cannabinoidInformation'][i]['name'] == 'thc':
-                    print(data['data'][z]['cannabinoidInformation'][i]['upperRange'], data['data'][z]['cannabinoidInformation'][i]['unitOfMeasure'])
+    products = []
+    for i in range(0, len(data['data'])):
+        if data['data'][i]['purchaseCategory'].lower() == 'rec':
+            products.append(Product(data['data'][i]))
+
+    conn = psycopg2.connect(os.environ['DATABASE_URL'])
+    cur = conn.cursor()
+
+    for product in products:
+        cur.execute("""
+            INSERT INTO products (id, brand, item, type, thc, thc_unit, size, price, cat)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+            ON CONFLICT (id) DO UPDATE SET
+            brand = EXCLUDED.brand,
+            item = EXCLUDED.item,
+            type = EXCLUDED.type,
+            thc = EXCLUDED.thc,
+            thc_unit = EXCLUDED.thc_unit,
+            size = EXCLUDED.size,
+            price = EXCLUDED.price,
+            cat = EXCLUDED.cat
+        """, (product.id, product.brand, product.item, product.type, product.thc, product.thcUnit, product.size, product.price, product.cat))
+
+    conn.commit()
+    conn.close()
 
 
 main()
