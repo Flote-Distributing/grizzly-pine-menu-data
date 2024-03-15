@@ -121,7 +121,6 @@ def getProducts(database):
 
 @app.teardown_appcontext
 def close_cursor(exception):
-    conn.close()
     if 'cur' in globals():
         cur.close()
 
