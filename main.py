@@ -169,11 +169,13 @@ def main():
     conn = psycopg2.connect(os.environ['DATABASE_URL'])
     cur = conn.cursor()
     db(cur, 'bozeman', bznProducts, bznProductIdsAPI)
+    print('Bozeman database updated')
     db(cur, 'belgrade', belProducts, belProductIdsAPI)
+    print('Belgrade database updated')
     db(cur, 'whitefish', wfProducts, wfProductIdsAPI)
+    print('Whitefish database updated')
     conn.commit()
     conn.close()
-    print('Database updated')
 
 
 main()
