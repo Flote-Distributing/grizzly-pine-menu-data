@@ -7,6 +7,10 @@ import json
 app = Flask(__name__)
 cors = CORS(app, resources={r"/api/*": {"origins": "https://davooos.github.io"}})
 
+@app.after_request
+def add_cors_headers(response):
+    response.headers['Access-Control-Allow-Origin'] = 'https://davooos.github.io'
+    return response
 
 @app.route('/products/<database>', methods=['GET'])
 def products(database):
