@@ -120,8 +120,10 @@ def getProducts(database):
 
 
 @app.teardown_appcontext
-def close_connection(exception):
+def close_cursor(exception):
     conn.close()
+    if 'cur' in globals():
+        cur.close()
 
 
 if __name__ == '__main__':
