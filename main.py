@@ -138,6 +138,8 @@ def db(cur, database, products, productIdsAPI):
         print(f'Deleting product with id {ids}')
         cur.execute(f"DELETE FROM {database} WHERE id = %s", (ids,))
 
+# TODO: Handle updating the product if it already exists in the database
+
     for product in products:
         cur.execute(f"""
                 INSERT INTO {database} (id, brand, item, type, thc, size, price, cat)
