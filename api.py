@@ -43,7 +43,6 @@ def products(database):
             'cat': row[7]
         }
         products.append(product)
-    conn.close()
     template = """
     {% for product in products %}
     <form method="POST" action="/update_product/{{ database }}">
@@ -94,7 +93,6 @@ def update_product(database):
     """, (brand, item, type, thc, size, price, cat, id))
 
     conn.commit()
-    conn.close()
 
     return redirect(url_for('products', database=database))
 
@@ -118,8 +116,12 @@ def getProducts(database):
             'cat': row[7]
         }
         products.append(product)
-    conn.close()
     return Response(json.dumps(products, indent=4), mimetype='application/json')
+
+
+@app.teardown_appcontext
+def close_connection(exception):
+    conn.close()
 
 
 if __name__ == '__main__':
