@@ -6,8 +6,6 @@ import json
 
 app = Flask(__name__)
 CORS(app)
-conn = psycopg2.connect(os.environ['DATABASE_URL'])
-cur = conn.cursor()
 
 
 def check_origin():
@@ -28,6 +26,8 @@ def before_request():
 
 @app.route('/products/<database>', methods=['GET'])
 def products(database):
+    conn = psycopg2.connect(os.environ['DATABASE_URL'])
+    cur = conn.cursor()
     cur.execute(f"SELECT * FROM {database} ORDER BY cat, brand, item")
     rows = cur.fetchall()
     products = []
@@ -43,6 +43,7 @@ def products(database):
             'cat': row[7]
         }
         products.append(product)
+    conn.close()
     template = """
     {% for product in products %}
     <form method="POST" action="/update_product/{{ database }}">
@@ -86,6 +87,9 @@ def update_product(database):
     price = request.form.get('price')
     cat = request.form.get('cat')
 
+    conn = psycopg2.connect(os.environ['DATABASE_URL'])
+    cur = conn.cursor()
+
     cur.execute(f"""
         UPDATE {database}
         SET brand = %s, item = %s, type = %s, thc = %s, size = %s, price = %s, cat = %s
@@ -93,12 +97,15 @@ def update_product(database):
     """, (brand, item, type, thc, size, price, cat, id))
 
     conn.commit()
+    conn.close()
 
     return redirect(url_for('products', database=database))
 
 
 @app.route('/api/products/<database>', methods=['GET'])
 def getProducts(database):
+    conn = psycopg2.connect(os.environ['DATABASE_URL'])
+    cur = conn.cursor()
     cur.execute(f"""SELECT * FROM {database}
                     ORDER BY CAST(REPLACE(price, '$', '') AS DECIMAL) DESC, 
                     CAST(REGEXP_REPLACE(thc, '[^0-9.]', '', 'g') AS DECIMAL) DESC""")
@@ -116,13 +123,8 @@ def getProducts(database):
             'cat': row[7]
         }
         products.append(product)
+    conn.close()
     return Response(json.dumps(products, indent=4), mimetype='application/json')
-
-
-@app.teardown_appcontext
-def close_cursor(exception):
-    if 'cur' in globals():
-        cur.close()
 
 
 if __name__ == '__main__':
