@@ -1,4 +1,4 @@
-from flask import Flask, Response, render_template_string, request, redirect, url_for
+from flask import Flask, Response, render_template_string, request, redirect, url_for, after_this_request
 from flask_cors import CORS
 import psycopg2
 import os
@@ -88,6 +88,10 @@ def update_product(database):
 
 @app.route('/api/products/<database>', methods=['GET'])
 def getProducts(database):
+    @after_this_request
+    def add_header(response):
+        response.headers['Access-Control-Allow-Origin'] = 'https://davooos.github.io'
+        return response
     conn = psycopg2.connect(os.environ['DATABASE_URL'])
     cur = conn.cursor()
     cur.execute(f"SELECT * FROM {database} ORDER BY CAST(REPLACE(price, '$', '') AS DECIMAL) DESC")
