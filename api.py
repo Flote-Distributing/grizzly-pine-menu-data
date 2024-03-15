@@ -106,7 +106,9 @@ def update_product(database):
 def getProducts(database):
     conn = psycopg2.connect(os.environ['DATABASE_URL'])
     cur = conn.cursor()
-    cur.execute(f"SELECT * FROM {database} ORDER BY CAST(REPLACE(price, '$', '') AS DECIMAL) DESC")
+    cur.execute(f"""SELECT * FROM {database}
+                    ORDER BY CAST(REPLACE(price, '$', '') AS DECIMAL) DESC, 
+                    CAST(REGEXP_REPLACE(thc, '[^0-9.]', '', 'g') AS DECIMAL) DESC""")
     rows = cur.fetchall()
     products = []
     for row in rows:
