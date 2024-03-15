@@ -24,11 +24,6 @@ def before_request():
             return Response(json.dumps({'error': 'Unauthorized origin'}), status=403, mimetype='application/json')
 
 
-@app.after_request
-def add_cors_headers(response):
-    response.headers['Access-Control-Allow-Origin'] = 'https://davooos.github.io'
-    return response
-
 @app.route('/products/<database>', methods=['GET'])
 def products(database):
     conn = psycopg2.connect(os.environ['DATABASE_URL'])
