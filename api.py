@@ -5,7 +5,24 @@ import os
 import json
 
 app = Flask(__name__)
-cors = CORS(app, resources={r"/api/*": {"origins": "https://davooos.github.io"}})
+CORS(app)
+
+
+def check_origin():
+    allowed_origin = 'https://davooos.github.io'
+    origin = request.headers.get('Origin')
+    if origin == allowed_origin:
+        return True
+    else:
+        return False
+
+
+@app.before_request
+def before_request():
+    if request.path.startswith('/api/'):
+        if not check_origin():
+            return Response(json.dumps({'error': 'Unauthorized origin'}), status=403, mimetype='application/json')
+
 
 @app.after_request
 def add_cors_headers(response):
