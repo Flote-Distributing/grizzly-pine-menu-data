@@ -28,7 +28,7 @@ def before_request():
 def products(database):
     conn = psycopg2.connect(os.environ['DATABASE_URL'])
     cur = conn.cursor()
-    cur.execute(f"SELECT * FROM {database} WHERE item != 'hidden' ORDER BY cat, brand, item")
+    cur.execute(f"SELECT * FROM {database} ORDER BY cat, brand, item")
     rows = cur.fetchall()
     products = []
     for row in rows:
@@ -40,7 +40,8 @@ def products(database):
             'thc': row[4],
             'size': row[5],
             'price': row[6],
-            'cat': row[7]
+            'cat': row[7],
+            'hidden': row[8]
         }
         products.append(product)
     conn.close()
@@ -70,8 +71,12 @@ def products(database):
             <option value="beverage" {% if product.cat == 'beverage' %} selected {% endif %}>beverage</option>
         </select>
         <input type="submit" value="Update">
-        <input type="submit" formaction="/hide_product/{{ database }}/{{ product.id }}" value="Hide" onclick="return confirm('Are you sure you want to hide {{ product.item }}? This cannot be undone.');">
-    </form>
+        {% if product.hidden %}
+            <input type="submit" formaction="/unhide_product/{{ database }}/{{ product.id }}" value="Unhide">
+        {% else %}
+            <input type="submit" formaction="/hide_product/{{ database }}/{{ product.id }}" value="Hide" onclick="return confirm('Are you sure you want to hide {{ product.item }}?');">
+        {% endif %}    
+        </form>
     {% endfor %}
     """
     return render_template_string(template, products=products, database=database)
@@ -104,11 +109,23 @@ def update_product(database):
 
 
 @app.route('/hide_product/<database>/<id>', methods=['POST'])
-def delete_product(database, id):
+def hide_product(database, id):
     conn = psycopg2.connect(os.environ['DATABASE_URL'])
     cur = conn.cursor()
 
-    cur.execute(f"UPDATE {database} SET item = 'hidden' WHERE id = %s", (id,))
+    cur.execute(f"UPDATE {database} SET hidden = True WHERE id = %s", (id,))
+
+    conn.commit()
+    conn.close()
+    return redirect(url_for('products', database=database))
+
+
+@app.route('/unhide_product/<database>/<id>', methods=['POST'])
+def unhide_product(database, id):
+    conn = psycopg2.connect(os.environ['DATABASE_URL'])
+    cur = conn.cursor()
+
+    cur.execute(f"UPDATE {database} SET hidden = False WHERE id = %s", (id,))
 
     conn.commit()
     conn.close()
@@ -120,7 +137,7 @@ def getProducts(database):
     conn = psycopg2.connect(os.environ['DATABASE_URL'])
     cur = conn.cursor()
     cur.execute(f"""SELECT * FROM {database}
-                    WHERE item != 'hidden'
+                    WHERE hidden = False
                     ORDER BY CAST(REPLACE(price, '$', '') AS DECIMAL) DESC, 
                     CAST(REGEXP_REPLACE(thc, '[^0-9.]', '', 'g') AS DECIMAL) DESC""")
     rows = cur.fetchall()
@@ -134,9 +151,11 @@ def getProducts(database):
             'thc': row[4],
             'size': row[5],
             'price': row[6],
-            'cat': row[7]
+            'cat': row[7],
+            'hidden': row[8]
         }
-        products.append(product)
+        if not product['hidden']:
+            products.append(product)
     conn.close()
     return Response(json.dumps(products, indent=4), mimetype='application/json')
 
