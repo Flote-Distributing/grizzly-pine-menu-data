@@ -9,7 +9,7 @@ CORS(app)
 
 
 def check_origin():
-    allowed_origin = 'https://davooos.github.io'
+    allowed_origin = 'https://grizzlypine.netlify.app'
     origin = request.headers.get('Origin')
     if origin == allowed_origin:
         return True
