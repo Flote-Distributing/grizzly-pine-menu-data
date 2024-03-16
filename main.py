@@ -91,7 +91,7 @@ class Product:
             return "enhanced preroll"
         elif 'roll' in prodName:
             return "classic preroll"
-        elif ('bevvies' in prodName or 'mobius' in prodName or 'seltzer' in prodName) and 'bites' not in prodName:
+        elif ('bevvies' in prodName or 'mobius' in prodName or 'seltzer' in prodName or 'pharm' in prodName) and 'bites' not in prodName:
             return "beverage"
         elif 'alpenglo' in self.brand.lower():
             return "capsule"
