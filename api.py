@@ -28,7 +28,7 @@ def before_request():
 def products(database):
     conn = psycopg2.connect(os.environ['DATABASE_URL'])
     cur = conn.cursor()
-    cur.execute(f"SELECT * FROM {database} ORDER BY cat, brand, item")
+    cur.execute(f"SELECT * FROM {database} WHERE item != 'hidden' ORDER BY cat, brand, item")
     rows = cur.fetchall()
     products = []
     for row in rows:
@@ -70,6 +70,7 @@ def products(database):
             <option value="beverage" {% if product.cat == 'beverage' %} selected {% endif %}>beverage</option>
         </select>
         <input type="submit" value="Update">
+        <input type="submit" formaction="/hide_product/{{ database }}/{{ product.id }}" value="Hide" onclick="return confirm('Are you sure you want to hide {{ product.item }}? This cannot be undone.');">
     </form>
     {% endfor %}
     """
@@ -102,11 +103,24 @@ def update_product(database):
     return redirect(url_for('products', database=database))
 
 
+@app.route('/hide_product/<database>/<id>', methods=['POST'])
+def delete_product(database, id):
+    conn = psycopg2.connect(os.environ['DATABASE_URL'])
+    cur = conn.cursor()
+
+    cur.execute(f"UPDATE {database} SET item = 'hidden' WHERE id = %s", (id,))
+
+    conn.commit()
+    conn.close()
+    return redirect(url_for('products', database=database))
+
+
 @app.route('/api/products/<database>', methods=['GET'])
 def getProducts(database):
     conn = psycopg2.connect(os.environ['DATABASE_URL'])
     cur = conn.cursor()
     cur.execute(f"""SELECT * FROM {database}
+                    WHERE item != 'hidden'
                     ORDER BY CAST(REPLACE(price, '$', '') AS DECIMAL) DESC, 
                     CAST(REGEXP_REPLACE(thc, '[^0-9.]', '', 'g') AS DECIMAL) DESC""")
     rows = cur.fetchall()
