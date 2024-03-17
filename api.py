@@ -77,7 +77,7 @@ def products(database):
             <input type="submit" formaction="/hide_product/{{ database }}/{{ product.id }}" value="Hide" onclick="return confirm('Are you sure you want to hide {{ product.item }}?');">
         {% endif %}    
         </form>
-        <hr>
+    <hr>
     {% endfor %}
     """
     return render_template_string(template, products=products, database=database)
