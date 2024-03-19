@@ -119,8 +119,8 @@ def callApi():
     url = "https://api.flowhub.co/v0/inventoryByRoomsNonZero"
     headers = {
         "Accept": "application/json",
-        "clientId": "810cf955-d3da-4209-8bd4-0d17473918b3",
-        "key": "77b2b06a-45a6-457c-84da-a1d3189e1b8d"
+        "clientId": os.environ['FLOWHUB_CLIENT_ID'],
+        "key": os.environ['FLOWHUB_KEY']
     }
 
     response = requests.get(url, headers=headers)
@@ -155,13 +155,13 @@ def main():
     wfProductIdsAPI = set()
     for i in range(0, len(data['data'])):
         if data['data'][i]['purchaseCategory'].lower() == 'rec':
-            if data['data'][i]['locationId'] == '67b44bc7-eda0-48ba-b31a-edcd730fa974':  # Bozeman
+            if data['data'][i]['locationId'] == os.environ['FH_BOZEMAN_ID']:  # Bozeman
                 bznProducts.append(Product(data['data'][i]))
                 bznProductIdsAPI.add(data['data'][i]['regulatoryId'])
-            if data['data'][i]['locationId'] == 'd40b2915-1fc9-4c00-b2b2-3c350916462f':  # Belgrade
+            if data['data'][i]['locationId'] == os.environ['FH_BELGRADE_ID']:  # Belgrade
                 belProducts.append(Product(data['data'][i]))
                 belProductIdsAPI.add(data['data'][i]['regulatoryId'])
-            if data['data'][i]['locationId'] == 'd6fae674-01f3-47f2-a1b3-2a048436dff0':  # Whitefish
+            if data['data'][i]['locationId'] == os.environ['FH_WHITEFISH_ID']:  # Whitefish
                 wfProducts.append(Product(data['data'][i]))
                 wfProductIdsAPI.add(data['data'][i]['regulatoryId'])
 
