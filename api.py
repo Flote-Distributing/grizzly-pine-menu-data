@@ -90,7 +90,7 @@ def update_products(database):
     cur = conn.cursor()
 
     for key in request.form.keys():
-        if key.startswith('update_'):
+        if key.startswith('update_') and request.form.get(key) == 'True':
             id = key.split('_')[1]
             brand = request.form.get('brand_' + id)
             item = request.form.get('item_' + id)
