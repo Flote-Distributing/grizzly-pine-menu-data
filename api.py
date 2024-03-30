@@ -75,7 +75,7 @@ def products(database):
         {% else %}
             <input type="submit" formaction="/hide_product/{{ database }}/{{ product.id }}" value="Hide" onclick="return confirm('Are you sure you want to hide {{ product.item }}?');">
         {% endif %}    
-        <input type="checkbox" name="update_{{ product.id }}" value="True"> Update this product
+        <input type="checkbox" name="update_{{ product.id }}" value="True">
         <hr>
     {% endfor %}
     <input type="submit" value="Update selected products">
