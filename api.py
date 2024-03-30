@@ -46,8 +46,8 @@ def products(database):
         products.append(product)
     conn.close()
     template = """
+    <form method="POST" action="/update_products/{{ database }}">
     {% for product in products %}
-    <form method="POST" action="/update_product/{{ database }}">
         <input type="hidden" name="id" value="{{ product.id }}">
         <input type="text" name="brand" value="{{ product.brand }}">
         <input type="text" name="item" value="{{ product.item }}">
@@ -70,38 +70,41 @@ def products(database):
             <option value="capsule" {% if product.cat == 'capsule' %} selected {% endif %}>capsule</option>
             <option value="beverage" {% if product.cat == 'beverage' %} selected {% endif %}>beverage</option>
         </select>
-        <input type="submit" value="Update">
         {% if product.hidden %}
             <input type="submit" formaction="/unhide_product/{{ database }}/{{ product.id }}" value="Unhide">
         {% else %}
             <input type="submit" formaction="/hide_product/{{ database }}/{{ product.id }}" value="Hide" onclick="return confirm('Are you sure you want to hide {{ product.item }}?');">
         {% endif %}    
-        </form>
-    <hr>
+        <input type="checkbox" name="update_{{ product.id }}" value="True"> Update this product
+        <hr>
     {% endfor %}
+    <input type="submit" value="Update selected products">
+    </form>
     """
     return render_template_string(template, products=products, database=database)
 
 
-@app.route('/update_product/<database>', methods=['POST'])
-def update_product(database):
-    id = request.form.get('id')
-    brand = request.form.get('brand')
-    item = request.form.get('item')
-    type = request.form.get('type')
-    thc = request.form.get('thc')
-    size = request.form.get('size')
-    price = request.form.get('price')
-    cat = request.form.get('cat')
-
+@app.route('/update_products/<database>', methods=['POST'])
+def update_products(database):
     conn = psycopg2.connect(os.environ['DATABASE_URL'])
     cur = conn.cursor()
 
-    cur.execute(f"""
-        UPDATE {database}
-        SET brand = %s, item = %s, type = %s, thc = %s, size = %s, price = %s, cat = %s
-        WHERE id = %s
-    """, (brand, item, type, thc, size, price, cat, id))
+    for key in request.form.keys():
+        if key.startswith('update_'):
+            id = key.split('_')[1]
+            brand = request.form.get('brand_' + id)
+            item = request.form.get('item_' + id)
+            type = request.form.get('type_' + id)
+            thc = request.form.get('thc_' + id)
+            size = request.form.get('size_' + id)
+            price = request.form.get('price_' + id)
+            cat = request.form.get('cat_' + id)
+
+            cur.execute(f"""
+                UPDATE {database}
+                SET brand = %s, item = %s, type = %s, thc = %s, size = %s, price = %s, cat = %s
+                WHERE id = %s
+            """, (brand, item, type, thc, size, price, cat, id))
 
     conn.commit()
     conn.close()
