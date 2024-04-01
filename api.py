@@ -47,6 +47,7 @@ def products(database):
     conn.close()
     template = """
     {% for product in products %}
+    <p>{{ product.id }}</p>
     <form method="POST" action="/update_product/{{ database }}">
         <input type="hidden" name="id" value="{{ product.id }}">
         <input type="text" name="brand" value="{{ product.brand }}">
