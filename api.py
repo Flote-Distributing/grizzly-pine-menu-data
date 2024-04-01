@@ -52,7 +52,7 @@ def products(database):
                 font-family: Arial, sans-serif;
             }
             p {
-                font-size: 16px;
+                font-size: 10px;
             }
         </style>
     </head>
