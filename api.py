@@ -46,40 +46,78 @@ def products(database):
         products.append(product)
     conn.close()
     template = """
-    {% for product in products %}
-    <p>{{ product.id }}</p>
-    <form method="POST" action="/update_product/{{ database }}">
-        <input type="hidden" name="id" value="{{ product.id }}">
-        <input type="text" name="brand" value="{{ product.brand }}">
-        <input type="text" name="item" value="{{ product.item }}">
-        <select name="type">
-            <option value="sativa" {% if product.type == 'sativa' %} selected {% endif %}>sativa</option>
-            <option value="indica" {% if product.type == 'indica' %} selected {% endif %}>indica</option>
-            <option value="hybrid" {% if product.type == 'hybrid' %} selected {% endif %}>hybrid</option>
-        </select>
-        <input type="text" name="thc" value="{{ product.thc }}">
-        <input type="text" name="size" value="{{ product.size }}">
-        <input type="text" name="price" value="{{ product.price }}">
-        <select name="cat">
-            <option value="flower" {% if product.cat == 'flower' %} selected {% endif %}>flower</option>
-            <option value="concentrate" {% if product.cat == 'concentrate' %} selected {% endif %}>concentrate</option>
-            <option value="cart" {% if product.cat == 'cart' %} selected {% endif %}>cart</option>
-            <option value="disposable" {% if product.cat == 'disposable' %} selected {% endif %}>disposable</option>
-            <option value="classic preroll" {% if product.cat == 'classic preroll' %} selected {% endif %}>classic preroll</option>
-            <option value="enhanced preroll" {% if product.cat == 'enhanced preroll' %} selected {% endif %}>enhanced preroll</option>
-            <option value="edible" {% if product.cat == 'edible' %} selected {% endif %}>edible</option>
-            <option value="capsule" {% if product.cat == 'capsule' %} selected {% endif %}>capsule</option>
-            <option value="beverage" {% if product.cat == 'beverage' %} selected {% endif %}>beverage</option>
-        </select>
-        <input type="submit" value="Update">
-        {% if product.hidden %}
-            <input type="submit" formaction="/unhide_product/{{ database }}/{{ product.id }}" value="Unhide">
-        {% else %}
-            <input type="submit" formaction="/hide_product/{{ database }}/{{ product.id }}" value="Hide" onclick="return confirm('Are you sure you want to hide {{ product.item }}?');">
-        {% endif %}    
-        </form>
-    <hr>
-    {% endfor %}
+    <head>
+        <style>
+            body {
+                font-family: Arial, sans-serif;
+            }
+            p {
+                color: #333;
+                font-size: 16px;
+            }
+            form {
+                margin-bottom: 20px;
+            }
+            input[type="text"], select {
+                width: 100%;
+                padding: 12px 20px;
+                margin: 8px 0;
+                display: inline-block;
+                border: 1px solid #ccc;
+                border-radius: 4px;
+                box-sizing: border-box;
+            }
+            input[type="submit"] {
+                width: 100%;
+                background-color: #4CAF50;
+                color: white;
+                padding: 14px 20px;
+                margin: 8px 0;
+                border: none;
+                border-radius: 4px;
+                cursor: pointer;
+            }
+            input[type="submit"]:hover {
+                background-color: #45a049;
+            }
+        </style>
+    </head>
+    <body>
+        {% for product in products %}
+        <p>{{ product.id }}</p>
+        <form method="POST" action="/update_product/{{ database }}">
+            <input type="hidden" name="id" value="{{ product.id }}">
+            <input type="text" name="brand" value="{{ product.brand }}">
+            <input type="text" name="item" value="{{ product.item }}">
+            <select name="type">
+                <option value="sativa" {% if product.type == 'sativa' %} selected {% endif %}>sativa</option>
+                <option value="indica" {% if product.type == 'indica' %} selected {% endif %}>indica</option>
+                <option value="hybrid" {% if product.type == 'hybrid' %} selected {% endif %}>hybrid</option>
+            </select>
+            <input type="text" name="thc" value="{{ product.thc }}">
+            <input type="text" name="size" value="{{ product.size }}">
+            <input type="text" name="price" value="{{ product.price }}">
+            <select name="cat">
+                <option value="flower" {% if product.cat == 'flower' %} selected {% endif %}>flower</option>
+                <option value="concentrate" {% if product.cat == 'concentrate' %} selected {% endif %}>concentrate</option>
+                <option value="cart" {% if product.cat == 'cart' %} selected {% endif %}>cart</option>
+                <option value="disposable" {% if product.cat == 'disposable' %} selected {% endif %}>disposable</option>
+                <option value="classic preroll" {% if product.cat == 'classic preroll' %} selected {% endif %}>classic preroll</option>
+                <option value="enhanced preroll" {% if product.cat == 'enhanced preroll' %} selected {% endif %}>enhanced preroll</option>
+                <option value="edible" {% if product.cat == 'edible' %} selected {% endif %}>edible</option>
+                <option value="capsule" {% if product.cat == 'capsule' %} selected {% endif %}>capsule</option>
+                <option value="beverage" {% if product.cat == 'beverage' %} selected {% endif %}>beverage</option>
+            </select>
+            <input type="submit" value="Update">
+            {% if product.hidden %}
+                <input type="submit" formaction="/unhide_product/{{ database }}/{{ product.id }}" value="Unhide">
+            {% else %}
+                <input type="submit" formaction="/hide_product/{{ database }}/{{ product.id }}" value="Hide" onclick="return confirm('Are you sure you want to hide {{ product.item }}?');">
+            {% endif %}    
+            </form>
+        <hr>
+        {% endfor %}
+    </body>
     """
     return render_template_string(template, products=products, database=database)
 
