@@ -60,6 +60,7 @@ def products(database):
             }
             input[type="text"], select {
                 padding: 12px 20px;
+                width: fit-content;
                 margin: 8px 0;
                 border: 1px solid #ccc;
                 border-radius: 4px;
