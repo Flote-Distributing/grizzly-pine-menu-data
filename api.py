@@ -50,8 +50,6 @@ def products(database):
         <style>
             body {
                 font-family: Arial, sans-serif;
-            }
-            p {
                 font-size: 12px;
             }
         </style>
