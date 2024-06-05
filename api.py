@@ -8,7 +8,7 @@ app = Flask(__name__)
 CORS(app)
 
 
-@app.route('/api/products/<database>', methods=['GET'])
+@app.route('/products/<database>', methods=['GET'])
 def getProducts(database):
     allowedDB = ['bozeman', 'whitefish', 'belgrade']
     if database not in allowedDB:

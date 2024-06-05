@@ -139,7 +139,9 @@ def db(cur, database, products, productIdsAPI):
         cur.execute(f"""
                 INSERT INTO {database} (id, brand, item, type, thc, size, price, cat)
                 VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
-                ON CONFLICT (id) DO NOTHING
+                ON CONFLICT (id) DO UPDATE 
+                SET brand = EXCLUDED.brand, item = EXCLUDED.item, type = EXCLUDED.type, thc = EXCLUDED.thc, 
+                size = EXCLUDED.size, price = EXCLUDED.price, cat = EXCLUDED.cat
             """, (product.id, product.brand, product.item, product.type, product.getFormattedThc(), product.size, product.price, product.cat))
 
 
