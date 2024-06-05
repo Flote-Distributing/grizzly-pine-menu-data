@@ -23,8 +23,10 @@ class Product:
     @staticmethod
     def getItem(prod):
         item = prod['parentProductName']
-        if 'Tincture' in item or 'Palm Leaf' in item:
-            return item
+        exclude = ['Tincture', 'tincture', 'Palm Leaf', 'palm leaf', 'Pack', 'pack']
+        for word in exclude:
+            if word in item:
+                return item
         words_to_remove = ['\\|', 'vape', 'cartridge', 'cart', 'distillate', 'disposable', 'dispo', '1 g', '3.5 g', '1/8ths', '1/8th',
                            '1.25g', '- 0.5g', '0.5g', '- 1.0g', '1.0g', '0.5 G', '0.5', '3.5g', '.5g', '1g', '-', '0.50ml',
                            '0.35ml', '.35ml', '.50ml', '3.5', 'disp', '1.0 g', '1.25', 'preroll', 'enhanced', 'infused']
@@ -133,7 +135,7 @@ def db(cur, database, products, productIdsAPI):
     delete = productIdsDB - productIdsAPI
     for ids in delete:
         print(f'Deleting product with id {ids}')
-        cur.execute(f"DELETE FROM {database} WHERE id = %s", (ids,))
+        cur.execute(f"DELETE FROM {database} WHERE id = %s", ids)
 
     for product in products:
         cur.execute(f"""
