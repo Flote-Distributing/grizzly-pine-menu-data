@@ -8,22 +8,6 @@ app = Flask(__name__)
 CORS(app)
 
 
-def check_origin():
-    allowed_origin = '*'
-    origin = request.headers.get('Origin')
-    if origin == allowed_origin:
-        return True
-    else:
-        return False
-
-
-@app.before_request
-def before_request():
-    if request.path.startswith('/api/'):
-        if not check_origin():
-            return Response(json.dumps({'error': 'Unauthorized origin'}), status=403, mimetype='application/json')
-
-
 @app.route('/api/products/<database>', methods=['GET'])
 def getProducts(database):
     allowedDB = ['bozeman', 'whitefish', 'belgrade']
@@ -49,8 +33,7 @@ def getProducts(database):
             'cat': row[7],
             'hidden': row[8]
         }
-        if not product['hidden']:
-            products.append(product)
+        products.append(product)
     conn.close()
     return Response(json.dumps(products, indent=4), mimetype='application/json')
 

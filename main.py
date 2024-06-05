@@ -139,10 +139,10 @@ def db(cur, database, products, productIdsAPI):
 
     for product in products:
         cur.execute(f"""
-                INSERT INTO {database} (id, brand, item, type, thc, size, price, cat, hidden)
-                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+                INSERT INTO {database} (id, brand, item, type, thc, size, price, cat)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
                 ON CONFLICT (id) DO NOTHING
-            """, (product.id, product.brand, product.item, product.type, product.getFormattedThc(), product.size, product.price, product.cat, False))
+            """, (product.id, product.brand, product.item, product.type, product.getFormattedThc(), product.size, product.price, product.cat))
 
 
 def main():
