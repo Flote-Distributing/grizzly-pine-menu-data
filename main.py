@@ -104,10 +104,10 @@ class Product:
             return "beverage"
         elif 'alpenglo' in self.brand.lower():
             return "capsule"
-        elif prod['category'].lower() == 'flower':
-            return "flower"
         elif prod['customCategoryName'] and prod['customCategoryName'].lower() == 'preroll':
             return "classic preroll"
+        elif prod['category'].lower() == 'flower':
+            return "flower"
         elif prod['category'].lower() == 'edibles':
             return "edible"
         elif 'united' in self.brand.lower():
