@@ -23,18 +23,25 @@ class Product:
     @staticmethod
     def getItem(prod):
         item = prod['parentProductName']
-        exclude = ['Tincture', 'tincture', 'Palm Leaf', 'palm leaf', 'Pack', 'pack']
-        for word in exclude:
+        excludedWords = ['Tincture', 'tincture', 'Palm Leaf', 'palm leaf', 'Pack', 'pack']
+        excludedStatus = False
+        remove = ['\\|', 'vape', 'cartridge', 'cart', 'distillate', 'disposable', 'dispo', '1 g', '3.5 g', '1/8ths', '1/8th',
+                  '1.25g', '- 0.5g', '0.5g', '- 1.0g', '1.0g', '0.5 G', '0.5', '3.5g', '.5g', '1g', '0.50ml', '0.35ml',
+                  '.35ml', '.50ml', '3.5', 'disp', '1.0 g', '1.25', 'preroll', 'enhanced', 'infused', 'flavor']
+
+        for word in excludedWords:
             if word in item:
-                return item
-        words_to_remove = ['\\|', 'vape', 'cartridge', 'cart', 'distillate', 'disposable', 'dispo', '1 g', '3.5 g', '1/8ths', '1/8th',
-                           '1.25g', '- 0.5g', '0.5g', '- 1.0g', '1.0g', '0.5 G', '0.5', '3.5g', '.5g', '1g', '-', '0.50ml',
-                           '0.35ml', '.35ml', '.50ml', '3.5', 'disp', '1.0 g', '1.25', 'preroll', 'enhanced', 'infused']
-        for word in words_to_remove:
+                excludedStatus = True
+        if not excludedStatus:
+            remove.append('-')
+
+        if 'Pods' in item:
+            item = item.replace('Pods', 'Live Rosin')
+
+        for word in remove:
             item = re.sub(word, '', item, flags=re.IGNORECASE)
-            if 'Pods' in item:
-                item = item.replace('Pods', 'Live Rosin')
             item = ' '.join(item.split())  # removes extra whitespace
+
         return item
 
     @staticmethod
