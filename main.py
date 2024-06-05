@@ -122,10 +122,8 @@ def callApi():
         "clientId": os.environ['FLOWHUB_CLIENT_ID'],
         "key": os.environ['FLOWHUB_KEY']
     }
-
     response = requests.get(url, headers=headers)
     data = response.json()
-
     return data
 
 

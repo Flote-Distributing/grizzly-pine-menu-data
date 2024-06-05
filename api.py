@@ -16,7 +16,6 @@ def getProducts(database):
     conn = psycopg2.connect(os.environ['DATABASE_URL'])
     cur = conn.cursor()
     cur.execute(f"""SELECT * FROM {database}
-                    WHERE hidden = False
                     ORDER BY CAST(REPLACE(price, '$', '') AS DECIMAL) DESC, 
                     CAST(REGEXP_REPLACE(thc, '[^0-9.]', '', 'g') AS DECIMAL) DESC""")
     rows = cur.fetchall()
@@ -31,7 +30,6 @@ def getProducts(database):
             'size': row[5],
             'price': row[6],
             'cat': row[7],
-            'hidden': row[8]
         }
         products.append(product)
     conn.close()
