@@ -142,7 +142,7 @@ def db(cur, database, products, productIdsAPI):
     delete = productIdsDB - productIdsAPI
     for ids in delete:
         print(f'Deleting product with id {ids}')
-        cur.execute(f"DELETE FROM {database} WHERE id = %s", ids)
+        cur.execute(f"DELETE FROM {database} WHERE id = %s", (ids,))
 
     for product in products:
         cur.execute(f"""
@@ -151,7 +151,7 @@ def db(cur, database, products, productIdsAPI):
                 ON CONFLICT (id) DO UPDATE 
                 SET brand = EXCLUDED.brand, item = EXCLUDED.item, type = EXCLUDED.type, thc = EXCLUDED.thc, 
                 size = EXCLUDED.size, price = EXCLUDED.price, cat = EXCLUDED.cat
-            """, (product.id, product.brand, product.item, product.type, product.getFormattedThc(), product.size, product.price, product.cat))
+            """, (product.id, product.brand, product.item, product.type, product.getFormattedThc(), product.size, product.price, product.cat,))
 
 
 def main():

@@ -1,4 +1,4 @@
-from flask import Flask, Response, request
+from flask import Flask, Response
 from flask_cors import CORS
 import psycopg2
 import os
