@@ -25,7 +25,7 @@ class Product:
         item = prod['parentProductName']
         excludedWords = ['Tincture', 'Palm Leaf', 'Pack']
         excludedStatus = False
-        remove = ['\\|', 'vape', 'cartridge', 'cart', 'distillate', 'disposable', 'dispo', '1 g', '3.5 g', '1/8ths', '1/8th',
+        remove = ['\\|', 'vape', 'cartridge', 'cart', 'distillate', 'disposable', 'dispo', 'aio', '1 g', '3.5 g', '1/8ths', '1/8th',
                   '1.25g', '0.5g', '1.0g', '0.5 G', '0.5', '3.5g', '.5g', '1g', '0.50ml', '0.35ml',
                   '.35ml', '.50ml', '3.5', 'disp', '1.0 g', '1.25', 'prerolls', 'preroll', 'enhanced', 'infused', 'flavor']
 
@@ -100,6 +100,8 @@ class Product:
             return "enhanced preroll"
         elif 'roll' in prodName:
             return "classic preroll"
+        elif 'pods' in prodName or 'disp' in prodName or 'aio' in prodName:
+            return "disposable"
         elif ('bevvies' in prodName or 'mobius' in prodName or 'seltzer' in prodName or 'water' in prodName) and 'bites' not in prodName:
             return "beverage"
         elif 'alpenglo' in self.brand.lower():
@@ -112,8 +114,6 @@ class Product:
             return "edible"
         elif 'united' in self.brand.lower():
             return "cart"
-        elif 'pods' in prodName or 'disp' in prodName:
-            return "disposable"
         elif 'vape' in prodName or 'cart' in prodName:
             return "cart"
         elif prod['customCategoryName'] and prod['customCategoryName'].lower() == 'distillate cartridge':
