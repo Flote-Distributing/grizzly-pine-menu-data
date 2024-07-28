@@ -102,7 +102,7 @@ class Product:
             return "classic preroll"
         elif 'pods' in prodName or 'disp' in prodName or 'aio' in prodName:
             return "disposable"
-        elif ('bevvies' in prodName or 'mobius' in prodName or 'seltzer' in prodName or 'water' in prodName) and 'bites' not in prodName:
+        elif ('bevvies' in prodName or 'mobius' in prodName or 'seltzer' in prodName or 'pharm' in prodName) and 'bites' not in prodName:
             return "beverage"
         elif 'alpenglo' in self.brand.lower():
             return "capsule"
