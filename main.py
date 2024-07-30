@@ -25,11 +25,9 @@ class Product:
         item = prod['parentProductName']
         excludedWords = ['Tincture', 'Palm Leaf', 'Pack']
         excludedStatus = False
-        remove = ['\\|', 'vape', 'cartridge', 'cart', 'distillate', 'disposable', 'dispo', 'aio', '1 g', '3.5 g',
-                  '1/8ths', '1/8th',
+        remove = ['\\|', 'vape', 'cartridge', 'cart', 'distillate', 'disposable', 'dispo', 'aio', '1 g', '3.5 g', '1/8ths', '1/8th',
                   '1.25g', '0.5g', '1.0g', '0.5 G', '0.5', '3.5g', '.5g', '1g', '0.50ml', '0.35ml',
-                  '.35ml', '.50ml', '3.5', 'disp', '1.0 g', '1.25', 'prerolls', 'preroll', 'enhanced', 'infused',
-                  'flavor']
+                  '.35ml', '.50ml', '3.5', 'disp', '1.0 g', '1.25', 'prerolls', 'preroll', 'enhanced', 'infused', 'flavor']
 
         for word in excludedWords:
             if word in item or word.lower() in item:
@@ -154,9 +152,7 @@ def db(cur, database, products, productIdsAPI):
                 ON CONFLICT (id) DO UPDATE 
                 SET brand = EXCLUDED.brand, item = EXCLUDED.item, type = EXCLUDED.type, thc = EXCLUDED.thc, 
                 size = EXCLUDED.size, price = EXCLUDED.price, cat = EXCLUDED.cat
-            """, (
-        product.id, product.brand, product.item, product.type, product.getFormattedThc(), product.size, product.price,
-        product.cat,))
+            """, (product.id, product.brand, product.item, product.type, product.getFormattedThc(), product.size, product.price, product.cat,))
 
 
 def main():
