@@ -8,7 +8,7 @@ class Product:
     def __init__(self, prod):
         self.id = prod['regulatoryId']
         self.location = prod['locationId']
-        self.brand = prod['brand']
+        self.brand = self.getBrand(prod)
         self.item = self.getItem(prod)
         self.type = self.getType(prod)
         self.thc = self.getThc(prod)
@@ -19,6 +19,13 @@ class Product:
 
     def getFormattedThc(self):
         return f'{self.thc}{self.thcUnit}'
+
+    @staticmethod
+    def getBrand(prod):
+        if prod['brand']:
+            return prod['brand']
+        else:
+            return 'Unknown'
 
     @staticmethod
     def getItem(prod):
@@ -91,7 +98,9 @@ class Product:
             prodName = [item.lower() for item in prod['productName']]
         else:
             prodName = prod['productName'].lower()
-        if 'radiant' in self.brand.lower():
+        if 'tincture' in prodName:
+            return 'edible'
+        elif 'radiant' in self.brand.lower():
             return 'edible'
         elif prod['customCategoryName'] and prod['customCategoryName'].lower() == 'enhanced preroll':
             return "enhanced preroll"
