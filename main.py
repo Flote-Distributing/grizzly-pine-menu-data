@@ -33,8 +33,8 @@ class Product:
         excludedWords = ['Tincture', 'Palm Leaf', 'Pack']
         excludedStatus = False
         remove = ['\\|', 'vape', 'cartridge', 'cart', 'distillate', 'disposable', 'dispo', 'aio', '1 g', '3.5 g', '1/8ths', '1/8th',
-                  '1.25g', '0.5g', '1.0g', '0.5 G', '0.5', '3.5g', '.5g', '1g', '0.50ml', '0.35ml', '.35G', '0.35G', '0.35', '.35',
-                  '.9G', '.9', '0.9G', '0.9', '.50ml', '3.5', 'disp', '1.0 g', '1.25', 'prerolls', 'preroll', 'enhanced', 'infused', 'flavor']
+                  '1.25g', '0.5g', '1.0g', '0.5 G', '0.5', '3.5g', '.5g', '1g', '0.50ml', '0.35ml', '.35ml', '.35G', '0.35G', '.35',
+                  '0.9G', '.9G', '0.9', '.9', '.50ml', '3.5', 'disp', '1.0 g', '1.25', 'prerolls', 'preroll', 'enhanced', 'infused', 'flavor']
 
         for word in excludedWords:
             if word in item or word.lower() in item:
@@ -48,7 +48,7 @@ class Product:
         for word in remove:
             item = re.sub(word, '', item, flags=re.IGNORECASE)
             item = ' '.join(item.split())  # removes extra whitespace
-        item = item.rstrip('.')
+            item = item.rstrip('.')
         return item
 
     @staticmethod
