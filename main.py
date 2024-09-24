@@ -32,8 +32,12 @@ class Product:
         item = prod['parentProductName']
         excludedWords = ['Tincture', 'Palm Leaf', 'Pack']
         excludedStatus = False
+
+        if 'Pods' in item:
+            item = item.replace('Pods', 'Live Rosin')
+
         remove = ['\\|', 'vape', 'cartridge', 'cart', 'distillate', 'disposable', 'dispo', 'aio', '1 g', '3.5 g', '1/8ths', '1/8th',
-                  '1.25g', '0.5g', '1.0g', '0.5 G', '0.5', '3.5g', '.5g', '1g', '0.50ml', '0.35ml', '.35ml', '.35G', '0.35G', '.35',
+                  '1.25g', '0.5g', '1.0g', '0.5 G', '0.5', '3.5g', '.5g', '1g', '0.50ml', '0.35ml', '.35ml', '.35G', '0.35G', '.35', 'pod',
                   '0.9G', '.9G', '0.9', '.9', '.50ml', '3.5', 'disp', '1.0 g', '1.25', 'prerolls', 'preroll', 'enhanced', 'infused', 'flavor']
 
         for word in excludedWords:
@@ -41,9 +45,6 @@ class Product:
                 excludedStatus = True
         if not excludedStatus:
             remove.append('-')
-
-        if 'Pods' in item:
-            item = item.replace('Pods', 'Live Rosin')
 
         for word in remove:
             item = re.sub(word, '', item, flags=re.IGNORECASE)
@@ -110,7 +111,7 @@ class Product:
             return "enhanced preroll"
         elif 'roll' in prodName:
             return "classic preroll"
-        elif 'pods' in prodName or 'disp' in prodName or 'aio' in prodName:
+        elif 'pods' in prodName or 'disp' in prodName or 'aio' in prodName or 'pod' in prodName:
             return "disposable"
         elif ('bevvies' in prodName or 'mobius' in self.brand.lower() or 'fused' in self.brand.lower() or 'pharm' in prodName or 'sinful' in self.brand.lower()) and 'bites' not in prodName:
             return "beverage"
