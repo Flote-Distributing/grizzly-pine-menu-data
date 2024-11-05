@@ -17,7 +17,7 @@ def getProducts(database):
     cur = conn.cursor()
     cur.execute(f"""SELECT * FROM {database}
                     ORDER BY CAST(REPLACE(price, '$', '') AS DECIMAL) DESC, 
-                    CAST(REGEXP_REPLACE(thc, '[^0-9.]', '', 'g') AS DECIMAL) DESC""")
+                    CAST(REGEXP_REPLACE(thc, '[^0-9.]', '', 'g') AS DECIMAL) DESC, item""")
     rows = cur.fetchall()
     products = []
     for row in rows:
