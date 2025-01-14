@@ -36,7 +36,7 @@ class Product:
         if 'Pods' in item:
             item = item.replace('Pods', 'Live Rosin')
 
-        remove = ['\\|', 'vape', 'cartridge', 'cart', 'distillate', 'disposable', 'dispo', 'aio', '1 g', '3.5 g', '1/8ths', '1/8th', '0.97g', '0.94g',
+        remove = ['\\|', 'vape', 'cartridge', 'cart', 'distillate', 'disposable', 'all in one', 'dispo', 'aio', '1 g', '3.5 g', '1/8ths', '1/8th', '0.97g', '0.94g',
                   '1.25g', '0.5g', '1.0g', '0.5 G', '0.5', '3.5g', '.5g', '1g', '0.50ml', '0.35ml', '.35ml', '.35G', '0.35G', '.35', 'pod',
                   '0.9G', '.9G', '0.9', '.9', '.50ml', '3.5', 'disp', '1.0 g', '1.25', 'prerolls', 'preroll', 'enhanced', 'infused', 'flavor']
 
@@ -81,7 +81,7 @@ class Product:
 
     @staticmethod
     def getSize(prod):
-        if prod['productWeight'] and prod['productUnitOfMeasure'].lower() == 'grams':  # If product
+        if prod['productWeight'] and prod['productUnitOfMeasure'].lower() == 'grams':
             return str(prod['productWeight']) + 'g'
         else:
             return ''
@@ -111,7 +111,9 @@ class Product:
             return "enhanced preroll"
         elif 'roll' in prodName:
             return "classic preroll"
-        elif 'pods' in prodName or 'disp' in prodName or 'aio' in prodName or 'pod' in prodName:
+        elif prod['customCategoryName'] and (prod['customCategoryName'].lower() == 'all in one distillate vape' or prod['customCategoryName'].lower() == 'all in one live rosin vape'):
+            return "disposable"
+        elif 'pods' in prodName or 'disp' in prodName or 'aio' in prodName or 'pod' in prodName or 'all in one' in prodName:
             return "disposable"
         elif ('bevvies' in prodName or 'mobius' in self.brand.lower() or 'fused' in self.brand.lower() or 'pharm' in prodName or 'sinful' in self.brand.lower()) and 'bites' not in prodName:
             return "beverage"
@@ -123,11 +125,9 @@ class Product:
             return "flower"
         elif prod['category'].lower() == 'edibles':
             return "edible"
-        elif 'united' in self.brand.lower():
+        elif prod['customCategoryName'] and prod['customCategoryName'].lower() == 'distillate cartridge':
             return "cart"
         elif 'vape' in prodName or 'cart' in prodName:
-            return "cart"
-        elif prod['customCategoryName'] and prod['customCategoryName'].lower() == 'distillate cartridge':
             return "cart"
         elif prod['category'].lower() == 'concentrates':
             return "concentrate"
