@@ -101,10 +101,12 @@ class Product:
             prodName = prod['productName'].lower()
         if 'tincture' in prodName:
             return 'edible'
-        elif 'radiant' in self.brand.lower():
+        elif 'radiant' in self.brand.lower() or 'alpenglo' in self.brand.lower():
             return 'edible'
         elif prod['customCategoryName'] and prod['customCategoryName'].lower() == 'enhanced preroll':
             return "enhanced preroll"
+        elif prod['customCategoryName'] and prod['customCategoryName'].lower() == 'kief + hash':
+            return "kief+hash"
         elif 'twax' in self.brand.lower() or 'moon rocket' in self.brand.lower():
             return "enhanced preroll"
         elif 'enhanced' in prodName or 'infused pre' in prodName:
@@ -117,8 +119,6 @@ class Product:
             return "disposable"
         elif ('bevvies' in prodName or 'mobius' in self.brand.lower() or 'fused' in self.brand.lower() or 'pharm' in prodName or 'sinful' in self.brand.lower()) and 'bites' not in prodName:
             return "beverage"
-        elif 'alpenglo' in self.brand.lower():
-            return "capsule"
         elif prod['customCategoryName'] and prod['customCategoryName'].lower() == 'preroll':
             return "classic preroll"
         elif prod['category'].lower() == 'flower':
