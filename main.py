@@ -171,10 +171,14 @@ def main():
     belProducts = []
     wfProducts = []
     hamProducts = []
+    helenaProducts = []
+
     bznProductIdsAPI = set()
     belProductIdsAPI = set()
     wfProductIdsAPI = set()
     hamProductIdsAPI = set()
+    helenaProductIdsAPI = set()
+
     for i in range(0, len(data['data'])):
         if data['data'][i]['purchaseCategory'].lower() == 'rec':
             if data['data'][i]['locationId'] == os.environ['FH_BOZEMAN_ID']:  # Bozeman
@@ -189,6 +193,9 @@ def main():
             if data['data'][i]['locationId'] == os.environ['FH_HAMILTON_ID']:  # Hamilton
                 hamProducts.append(Product(data['data'][i]))
                 hamProductIdsAPI.add(data['data'][i]['regulatoryId'])
+            if data['data'][i]['locationId'] == os.environ['FH_HELENA_ID']:  # Hamilton
+                helenaProducts.append(Product(data['data'][i]))
+                helenaProductIdsAPI.add(data['data'][i]['regulatoryId'])
 
     conn = psycopg2.connect(os.environ['DATABASE_URL'])
     cur = conn.cursor()
@@ -200,6 +207,8 @@ def main():
     print('Whitefish database updated')
     db(cur, 'hamilton', hamProducts, hamProductIdsAPI)
     print('Hamilton database updated')
+    db(cur, 'helena', helenaProducts, helenaProductIdsAPI)
+    print('Helena database updated')
     conn.commit()
     conn.close()
 
