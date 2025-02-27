@@ -193,7 +193,7 @@ def main():
             if data['data'][i]['locationId'] == os.environ['FH_HAMILTON_ID']:  # Hamilton
                 hamProducts.append(Product(data['data'][i]))
                 hamProductIdsAPI.add(data['data'][i]['regulatoryId'])
-            if data['data'][i]['locationId'] == os.environ['FH_HELENA_ID']:  # Hamilton
+            if data['data'][i]['locationId'] == os.environ['FH_HELENA_ID']:  # Helena
                 helenaProducts.append(Product(data['data'][i]))
                 helenaProductIdsAPI.add(data['data'][i]['regulatoryId'])
 
