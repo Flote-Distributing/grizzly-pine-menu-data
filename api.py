@@ -1,6 +1,7 @@
 from flask import Flask, Response
 from flask_cors import CORS
 import psycopg2
+import psycopg2.sql as sql
 import os
 import json
 
@@ -15,9 +16,8 @@ def getProducts(database):
         return Response(json.dumps({'error': 'Invalid database'}), status=400, mimetype='application/json')
     conn = psycopg2.connect(os.environ['DATABASE_URL'])
     cur = conn.cursor()
-    cur.execute(f"""SELECT * FROM {database}
-                    ORDER BY CAST(REPLACE(price, '$', '') AS DECIMAL) DESC, 
-                    CAST(REGEXP_REPLACE(thc, '[^0-9.]', '', 'g') AS DECIMAL) DESC, item""")
+    query = sql.SQL("SELECT * FROM {} ORDER BY CAST(REPLACE(price, '$', '') AS DECIMAL) DESC, CAST(REGEXP_REPLACE(thc, '[^0-9.]', '', 'g') AS DECIMAL) DESC, item").format(sql.Identifier(database))
+    cur.execute(query)
     rows = cur.fetchall()
     products = []
     for row in rows:
