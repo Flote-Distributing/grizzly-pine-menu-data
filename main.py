@@ -156,6 +156,10 @@ def db(cur, database, products, productIdsAPI):
         cur.execute(f"DELETE FROM {database} WHERE id = %s", (ids,))
 
     for product in products:
+
+        if product.cat == 'edible':
+            product.size = ''
+
         cur.execute(f"""
                 INSERT INTO {database} (id, brand, item, type, thc, size, price, cat)
                 VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
