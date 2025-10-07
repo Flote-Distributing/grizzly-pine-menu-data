@@ -218,7 +218,7 @@ def main():
     print('Hamilton database updated')
     db(cur, 'helena', helenaProducts, helenaProductIdsAPI)
     print('Helena database updated')
-    db(cur, 'helena', kalispellProducts, kalispellProductIdsAPI)
+    db(cur, 'kalispell', kalispellProducts, kalispellProductIdsAPI)
     print('Kalispell database updated')
     conn.commit()
     conn.close()
