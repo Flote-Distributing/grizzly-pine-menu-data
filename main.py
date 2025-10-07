@@ -176,12 +176,14 @@ def main():
     wfProducts = []
     hamProducts = []
     helenaProducts = []
+    kalispellProducts = []
 
     bznProductIdsAPI = set()
     belProductIdsAPI = set()
     wfProductIdsAPI = set()
     hamProductIdsAPI = set()
     helenaProductIdsAPI = set()
+    kalispellProductIdsAPI = set()
 
     for i in range(0, len(data['data'])):
         if data['data'][i]['purchaseCategory'].lower() == 'rec':
@@ -200,6 +202,9 @@ def main():
             if data['data'][i]['locationId'] == os.environ['FH_HELENA_ID']:  # Helena
                 helenaProducts.append(Product(data['data'][i]))
                 helenaProductIdsAPI.add(data['data'][i]['regulatoryId'])
+            if data['data'][i]['locationId'] == os.environ['FH_KALISPELL_ID']:  # Kalispell
+                kalispellProducts.append(Product(data['data'][i]))
+                kalispellProductIdsAPI.add(data['data'][i]['regulatoryId'])
 
     conn = psycopg2.connect(os.environ['DATABASE_URL'])
     cur = conn.cursor()
@@ -213,6 +218,8 @@ def main():
     print('Hamilton database updated')
     db(cur, 'helena', helenaProducts, helenaProductIdsAPI)
     print('Helena database updated')
+    db(cur, 'helena', kalispellProducts, kalispellProductIdsAPI)
+    print('Kalispell database updated')
     conn.commit()
     conn.close()
 
