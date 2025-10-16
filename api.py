@@ -11,7 +11,7 @@ CORS(app)
 
 @app.route('/products/<database>', methods=['GET'])
 def getProducts(database):
-    allowedDB = ['bozeman', 'whitefish', 'belgrade', 'hamilton', 'helena']
+    allowedDB = ['bozeman', 'whitefish', 'belgrade', 'hamilton', 'helena', 'kalispell']
     if database not in allowedDB:
         return Response(json.dumps({'error': 'Invalid database'}), status=400, mimetype='application/json')
     conn = psycopg2.connect(os.environ['DATABASE_URL'])
